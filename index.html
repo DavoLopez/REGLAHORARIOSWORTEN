@@ -218,45 +218,47 @@
                     </div>
 
                     <!-- Escenario del PDF con Velo Oscuro y Regla Óptica Deslizable -->
-                    <div id="viewerStage" class="relative w-full overflow-hidden rounded-2xl border-2 border-slate-300 bg-slate-900 shadow-inner">
-                        <!-- Canvas visible del PDF -->
-                        <canvas id="visiblePdfCanvas" class="w-full h-auto block"></canvas>
+                    <div id="viewerScrollWrapper" class="w-full overflow-x-auto rounded-2xl border-2 border-slate-300 bg-slate-900 shadow-inner">
+                        <div id="viewerStage" class="relative min-w-[680px] sm:min-w-0 w-full overflow-hidden bg-slate-900">
+                            <!-- Canvas visible del PDF -->
+                            <canvas id="visiblePdfCanvas" class="w-full h-auto block"></canvas>
 
-                        <!-- Franja de Regla Transparente (deja nítido su interior y oscurece el resto) -->
-                        <div id="opticalRuler" class="ruler-band absolute left-0 right-0 border-y border-worten-red bg-transparent" style="top: 30%; height: 14px;">
-                            
-                            <!-- Etiqueta flotante izquierda de agarre vertical -->
-                            <div class="absolute -top-6 left-2 bg-worten-red text-white text-[10px] font-extrabold px-2.5 py-0.5 rounded-t-lg shadow-sm flex items-center gap-1.5 pointer-events-none">
-                                <span>↕ ARRASTRA LA REGLA SOBRE TU FILA</span>
-                            </div>
+                            <!-- Franja de Regla Transparente (deja nítido su interior y oscurece el resto) -->
+                            <div id="opticalRuler" class="ruler-band absolute left-0 right-0 border-y border-worten-red bg-transparent" style="top: 30%; height: 12px;">
+                                
+                                <!-- Etiqueta flotante izquierda de agarre vertical -->
+                                <div class="absolute -top-5 left-2 bg-worten-red text-white text-[9px] sm:text-[10px] font-extrabold px-2 py-0.5 rounded-t-md shadow-sm flex items-center gap-1 pointer-events-none">
+                                    <span>↕ REGLA SOBRE TU FILA</span>
+                                </div>
 
-                            <!-- Guías verticales internas de horas (06:00 a 24:00) calculadas desde los 3 ejes -->
-                            <div id="rulerGridOverlay" class="absolute inset-0 pointer-events-none">
-                                <!-- Se generan dinámicamente las 36 subcolumnas interpoladas -->
-                            </div>
+                                <!-- Guías verticales internas de horas (06:00 a 24:00) calculadas desde los 3 ejes -->
+                                <div id="rulerGridOverlay" class="absolute inset-0 pointer-events-none">
+                                    <!-- Se generan dinámicamente las 36 subcolumnas interpoladas -->
+                                </div>
 
-                            <!-- MANEJADOR EJE 06:00 (Inicio) -->
-                            <div id="handle6am" data-anchor="6" title="Arrastra para alinear con las 06:00" class="anchor-handle absolute top-0 bottom-0 -translate-x-1/2 w-5 cursor-ew-resize z-20 flex flex-col items-center justify-center group" style="left: 12.6%;">
-                                <div class="w-0.5 h-full bg-emerald-400 shadow-[0_0_6px_#10b981]"></div>
-                                <span class="absolute -bottom-6 bg-emerald-600 group-hover:bg-emerald-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md border border-white/80 whitespace-nowrap select-none">
-                                    ◀ 06:00
-                                </span>
-                            </div>
+                                <!-- MANEJADOR EJE 06:00 (Inicio) -->
+                                <div id="handle6am" data-anchor="6" title="Arrastra para alinear con las 06:00" class="anchor-handle absolute top-0 bottom-0 -translate-x-1/2 w-7 sm:w-5 cursor-ew-resize z-20 flex flex-col items-center justify-center group" style="left: 12.6%;">
+                                    <div class="w-0.5 h-full bg-emerald-400 shadow-[0_0_6px_#10b981]"></div>
+                                    <span class="absolute -bottom-5 bg-emerald-600 group-hover:bg-emerald-500 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md border border-white/80 whitespace-nowrap select-none">
+                                        ◀ 06:00
+                                    </span>
+                                </div>
 
-                            <!-- MANEJADOR EJE 12:00 (Mediodía) -->
-                            <div id="handle12pm" data-anchor="12" title="Arrastra para alinear con las 12:00 (mediodía)" class="anchor-handle absolute top-0 bottom-0 -translate-x-1/2 w-5 cursor-ew-resize z-20 flex flex-col items-center justify-center group" style="left: 40.1%;">
-                                <div class="w-0.5 h-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></div>
-                                <span class="absolute -bottom-6 bg-amber-600 group-hover:bg-amber-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md border border-white/80 whitespace-nowrap select-none">
-                                    ◆ 12:00
-                                </span>
-                            </div>
+                                <!-- MANEJADOR EJE 12:00 (Mediodía) -->
+                                <div id="handle12pm" data-anchor="12" title="Arrastra para alinear con las 12:00 (mediodía)" class="anchor-handle absolute top-0 bottom-0 -translate-x-1/2 w-7 sm:w-5 cursor-ew-resize z-20 flex flex-col items-center justify-center group" style="left: 40.1%;">
+                                    <div class="w-0.5 h-full bg-amber-400 shadow-[0_0_6px_#f59e0b]"></div>
+                                    <span class="absolute -bottom-5 bg-amber-600 group-hover:bg-amber-500 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md border border-white/80 whitespace-nowrap select-none">
+                                        ◆ 12:00
+                                    </span>
+                                </div>
 
-                            <!-- MANEJADOR EJE 24:00 (Fin) -->
-                            <div id="handle24pm" data-anchor="24" title="Arrastra para alinear con las 24:00" class="anchor-handle absolute top-0 bottom-0 -translate-x-1/2 w-5 cursor-ew-resize z-20 flex flex-col items-center justify-center group" style="left: 95.1%;">
-                                <div class="w-0.5 h-full bg-emerald-400 shadow-[0_0_6px_#10b981]"></div>
-                                <span class="absolute -bottom-6 bg-emerald-600 group-hover:bg-emerald-500 text-white text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md border border-white/80 whitespace-nowrap select-none">
-                                    24:00 ▶
-                                </span>
+                                <!-- MANEJADOR EJE 24:00 (Fin) -->
+                                <div id="handle24pm" data-anchor="24" title="Arrastra para alinear con las 24:00" class="anchor-handle absolute top-0 bottom-0 -translate-x-1/2 w-7 sm:w-5 cursor-ew-resize z-20 flex flex-col items-center justify-center group" style="left: 95.1%;">
+                                    <div class="w-0.5 h-full bg-emerald-400 shadow-[0_0_6px_#10b981]"></div>
+                                    <span class="absolute -bottom-5 bg-emerald-600 group-hover:bg-emerald-500 text-white text-[9px] sm:text-[10px] font-extrabold px-1.5 py-0.5 rounded-md shadow-md border border-white/80 whitespace-nowrap select-none">
+                                        24:00 ▶
+                                    </span>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -399,8 +401,19 @@
                             <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
                         </svg>
                         <span>Copiar texto</span>
+                <!-- Nombre detectado automáticamente o editable -->
+                <div class="flex items-center gap-2 bg-slate-50 border border-slate-200 rounded-xl px-3 py-1.5">
+                    <span class="text-xs font-semibold text-slate-500">Empleado:</span>
+                    <input type="text" id="employeeNameInput" value="" placeholder="Detectado al capturar" class="bg-transparent text-sm font-bold text-slate-800 w-36 focus:outline-none uppercase">
+                </div>
+            </div>
+                    <button type="button" id="btnCopySchedule" class="sm:w-auto bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs sm:text-sm py-3 px-4 rounded-2xl flex items-center justify-center gap-1.5 transition-colors">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/>
+                        </svg>
+                        <span>Copiar texto</span>
                     </button>
-                    <button id="btnCloseModalBottom" class="sm:w-28 bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm py-3 px-4 rounded-2xl transition-colors">
+                    <button type="button" id="btnCloseModalBottom" class="sm:w-auto bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs sm:text-sm py-3 px-4 rounded-2xl transition-colors">
                         Cerrar
                     </button>
                 </div>
@@ -409,70 +422,58 @@
     </div>
 
     <script>
-        /**
-         * ============================================================================
-         * MOTOR DE REGLA ÓPTICA Y CAPTURA ASISTIDA DE HORARIOS WORTEN
-         * ============================================================================
-         */
-
         const DAYS_ORDER = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
         const DAY_DISPLAY_NAMES = {
-            'LUNES': 'Lunes',
-            'MARTES': 'Martes',
-            'MIERCOLES': 'Miércoles',
-            'JUEVES': 'Jueves',
-            'VIERNES': 'Viernes',
-            'SABADO': 'Sábado',
-            'DOMINGO': 'Domingo'
+            LUNES: 'Lunes',
+            MARTES: 'Martes',
+            MIERCOLES: 'Miércoles',
+            JUEVES: 'Jueves',
+            VIERNES: 'Viernes',
+            SABADO: 'Sábado',
+            DOMINGO: 'Domingo'
         };
         const MONTHS_MAP = {
-            'ENERO': 0, 'FEBRERO': 1, 'MARZO': 2, 'ABRIL': 3,
-            'MAYO': 4, 'JUNIO': 5, 'JULIO': 6, 'AGOSTO': 7,
-            'SEPTIEMBRE': 8, 'SETIEMBRE': 8, 'OCTUBRE': 9, 'NOVIEMBRE': 10, 'DICIEMBRE': 11
+            ENERO: 0, FEBRERO: 1, MARZO: 2, ABRIL: 3, MAYO: 4, JUNIO: 5,
+            JULIO: 6, AGOSTO: 7, SEPTIEMBRE: 8, SETIEMBRE: 8, OCTUBRE: 9, NOVIEMBRE: 10, DICIEMBRE: 11
         };
-        const MONTH_SHORT_NAMES = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
 
         const AppState = {
             pdfDoc: null,
+            totalPages: 0,
             currentPage: 1,
-            totalPages: 1,
             weekLabel: 'SEMANA --',
-            periodText: 'Periodo no especificado',
+            periodText: '-',
             startDate: null,
-            // Posición relativa (0..1) de la regla y 3 ejes calibrables en porcentaje (06:00, 12:00, 24:00)
             rulerTopRatio: 0.30,
-            rulerHeightPx: 14,
+            rulerHeightPx: 12,
             anchor6Pct: 12.6,
             anchor12Pct: 40.1,
             anchor24Pct: 95.1,
-            // Registro semanal capturado por el usuario: { LUNES: {...}, MARTES: {...}, ... }
+            pageNameItems: [],
             capturedDays: {}
         };
 
-        // Referencias DOM
         const dom = {
-            uploadSection: document.getElementById('uploadSection'),
-            workspaceSection: document.getElementById('workspaceSection'),
-            dropZone: document.getElementById('dropZone'),
-            pdfInput: document.getElementById('pdfInput'),
-            btnChangePdfTop: document.getElementById('btnChangePdfTop'),
             statusBadge: document.getElementById('statusBadge'),
+            btnChangePdfTop: document.getElementById('btnChangePdfTop'),
             toastBox: document.getElementById('toastBox'),
             toastIcon: document.getElementById('toastIcon'),
             toastMessage: document.getElementById('toastMessage'),
-
+            uploadSection: document.getElementById('uploadSection'),
+            dropZone: document.getElementById('dropZone'),
+            pdfInput: document.getElementById('pdfInput'),
+            workspaceSection: document.getElementById('workspaceSection'),
             metaSemana: document.getElementById('metaSemana'),
             metaPeriodo: document.getElementById('metaPeriodo'),
             employeeNameInput: document.getElementById('employeeNameInput'),
-
             btnPrevPage: document.getElementById('btnPrevPage'),
-            btnNextPage: document.getElementById('btnNextPage'),
             pageIndicator: document.getElementById('pageIndicator'),
+            btnNextPage: document.getElementById('btnNextPage'),
             btnRulerUp: document.getElementById('btnRulerUp'),
             btnRulerDown: document.getElementById('btnRulerDown'),
             btnResetAnchors: document.getElementById('btnResetAnchors'),
             anchorsReadout: document.getElementById('anchorsReadout'),
-
+            viewerScrollWrapper: document.getElementById('viewerScrollWrapper'),
             viewerStage: document.getElementById('viewerStage'),
             visiblePdfCanvas: document.getElementById('visiblePdfCanvas'),
             opticalRuler: document.getElementById('opticalRuler'),
@@ -480,10 +481,8 @@
             handle6am: document.getElementById('handle6am'),
             handle12pm: document.getElementById('handle12pm'),
             handle24pm: document.getElementById('handle24pm'),
-
             targetDaySelect: document.getElementById('targetDaySelect'),
             btnCaptureRow: document.getElementById('btnCaptureRow'),
-
             capturedCountBadge: document.getElementById('capturedCountBadge'),
             weeklyComplementList: document.getElementById('weeklyComplementList'),
             sideTotalOrd: document.getElementById('sideTotalOrd'),
@@ -491,381 +490,205 @@
             sideTotalAll: document.getElementById('sideTotalAll'),
             btnOpenSummaryModal: document.getElementById('btnOpenSummaryModal'),
             btnClearWeek: document.getElementById('btnClearWeek'),
-
             resultModal: document.getElementById('resultModal'),
             modalWeekBadge: document.getElementById('modalWeekBadge'),
             modalEmployeeName: document.getElementById('modalEmployeeName'),
             modalPeriodText: document.getElementById('modalPeriodText'),
+            btnCloseModal: document.getElementById('btnCloseModal'),
             modalDaysContainer: document.getElementById('modalDaysContainer'),
             modalTotalOrd: document.getElementById('modalTotalOrd'),
             modalTotalComp: document.getElementById('modalTotalComp'),
             modalTotalAll: document.getElementById('modalTotalAll'),
             btnExportPdfWhatsApp: document.getElementById('btnExportPdfWhatsApp'),
             btnCopySchedule: document.getElementById('btnCopySchedule'),
-            btnCloseModal: document.getElementById('btnCloseModal'),
             btnCloseModalBottom: document.getElementById('btnCloseModalBottom')
         };
 
         let toastTimer = null;
-        function showToast(msg, icon = 'ℹ️') {
+        function showToast(message, icon = 'ℹ️') {
+            dom.toastMessage.textContent = message;
             dom.toastIcon.textContent = icon;
-            dom.toastMessage.textContent = msg;
             dom.toastBox.classList.remove('hidden');
             clearTimeout(toastTimer);
-            toastTimer = setTimeout(() => dom.toastBox.classList.add('hidden'), 3200);
+            toastTimer = setTimeout(() => dom.toastBox.classList.add('hidden'), 3400);
         }
 
-        function updateStatusBadge(text, colorType = 'slate') {
-            const colors = {
-                slate: 'bg-slate-100 text-slate-600',
-                amber: 'bg-amber-50 text-amber-700 border border-amber-200',
-                green: 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-            };
-            const dotColors = {
-                slate: 'bg-slate-400',
-                amber: 'bg-amber-500 animate-pulse',
-                green: 'bg-emerald-500'
-            };
-            dom.statusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${colors[colorType] || colors.slate}`;
-            dom.statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotColors[colorType] || dotColors.slate}"></span>${text}`;
+        function updateStatusBadge(text, color = 'slate') {
+            const dotClass = color === 'green' ? 'bg-emerald-500' : color === 'amber' ? 'bg-amber-500 animate-pulse' : 'bg-slate-400';
+            const badgeClass = color === 'green'
+                ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                : color === 'amber'
+                ? 'bg-amber-50 text-amber-700 border border-amber-200'
+                : 'bg-slate-100 text-slate-600';
+            dom.statusBadge.className = `inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold ${badgeClass}`;
+            dom.statusBadge.innerHTML = `<span class="w-2 h-2 rounded-full ${dotClass}"></span>${text}`;
         }
 
         function normalizeText(str) {
-            return (str || '').toString().trim().toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+            return (str || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
         }
 
-        function slotIndexToTime(idx) {
-            const totalMinutes = (6 * 60) + (idx * 30);
-            const h = Math.floor(totalMinutes / 60);
-            const m = totalMinutes % 60;
-            const hh = h === 24 ? '24' : String(h).padStart(2, '0');
-            const mm = String(m).padStart(2, '0');
+        function slotIndexToTime(slotIdx) {
+            const totalMinutes = 6 * 60 + slotIdx * 30;
+            const hh = String(Math.floor(totalMinutes / 60)).padStart(2, '0');
+            const mm = String(totalMinutes % 60).padStart(2, '0');
             return `${hh}:${mm}`;
         }
 
-        function formatHours(h) {
-            return Number.isInteger(h) ? `${h}h` : `${h.toFixed(1).replace('.0', '')}h`;
+        function formatHours(hours) {
+            if (!hours || hours <= 0) return '0h';
+            return Number.isInteger(hours) ? `${hours}h` : `${hours.toFixed(1)}h`;
         }
 
         function getFormattedDateForDay(dayIndex) {
             if (!AppState.startDate) return '';
             const d = new Date(AppState.startDate);
             d.setDate(d.getDate() + dayIndex);
-            return `${d.getDate()} ${MONTH_SHORT_NAMES[d.getMonth()]}`;
+            const monthsShort = ['Ene', 'Feb', 'Mar', 'Abr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dic'];
+            return `${d.getDate()} ${monthsShort[d.getMonth()]}`;
         }
 
-        /**
-         * Calcula la posición X (en porcentaje 0..100) del borde `slotIndex` (0..36)
-         * interpolando entre los 3 ejes arrastrables: 06:00 (slot 0), 12:00 (slot 12) y 24:00 (slot 36).
-         */
-        function getInterpolatedSlotPct(slotIndex) {
-            if (slotIndex <= 12) {
-                const t = slotIndex / 12;
-                return AppState.anchor6Pct + t * (AppState.anchor12Pct - AppState.anchor6Pct);
-            } else {
-                const t = (slotIndex - 12) / 24;
-                return AppState.anchor12Pct + t * (AppState.anchor24Pct - AppState.anchor12Pct);
+        function getSlotBoundariesPct() {
+            const boundaries = [];
+            const p6 = AppState.anchor6Pct;
+            const p12 = AppState.anchor12Pct;
+            const p24 = AppState.anchor24Pct;
+            for (let i = 0; i <= 12; i++) {
+                boundaries.push(p6 + ((p12 - p6) * i) / 12);
             }
+            for (let i = 1; i <= 24; i++) {
+                boundaries.push(p12 + ((p24 - p12) * i) / 24);
+            }
+            return boundaries;
         }
 
-        /**
-         * Dibuja dentro de la regla óptica las 36 subcolumnas interpoladas y actualiza los 3 manejadores
-         */
         function buildRulerGridOverlay() {
+            const boundaries = getSlotBoundariesPct();
             dom.handle6am.style.left = `${AppState.anchor6Pct}%`;
             dom.handle12pm.style.left = `${AppState.anchor12Pct}%`;
             dom.handle24pm.style.left = `${AppState.anchor24Pct}%`;
             dom.anchorsReadout.textContent = `6h: ${AppState.anchor6Pct.toFixed(1)}% · 12h: ${AppState.anchor12Pct.toFixed(1)}% · 24h: ${AppState.anchor24Pct.toFixed(1)}%`;
 
             let html = '';
-            for (let s = 0; s <= 36; s++) {
-                const xPct = getInterpolatedSlotPct(s);
-                const isHour = s % 2 === 0;
-                const hourNum = 6 + (s / 2);
-                const borderClass = isHour
-                    ? 'border-l border-red-500/75'
-                    : 'border-l border-dashed border-slate-700/45';
-
-                html += `<div class="absolute top-0 bottom-0 ${borderClass}" style="left: ${xPct}%;">`;
-                if (isHour && hourNum < 24 && hourNum !== 6 && hourNum !== 12) {
-                    html += `<span class="absolute -top-3.5 -translate-x-1/2 text-[8px] font-extrabold text-white bg-slate-900/85 px-1 rounded leading-none">${hourNum}h</span>`;
-                }
-                html += `</div>`;
+            for (let i = 0; i <= 36; i++) {
+                const isMajorHour = i % 2 === 0;
+                const lineStyle = isMajorHour
+                    ? 'border-l border-worten-red/65'
+                    : 'border-l border-dashed border-cyan-400/50';
+                html += `<div class="absolute top-0 bottom-0 ${lineStyle}" style="left: ${boundaries[i]}%;"></div>`;
             }
             dom.rulerGridOverlay.innerHTML = html;
         }
 
         function updateRulerPosition() {
-            const stageH = dom.viewerStage.clientHeight || 500;
-            const maxRatio = Math.max(0, 1 - (AppState.rulerHeightPx / stageH));
-            AppState.rulerTopRatio = Math.min(maxRatio, Math.max(0, AppState.rulerTopRatio));
+            const stageHeight = dom.viewerStage.getBoundingClientRect().height || 500;
+            const proportionalHeight = Math.max(7, Math.min(18, Math.round(stageHeight * 0.0126)));
+            AppState.rulerHeightPx = proportionalHeight;
+            const maxRatio = Math.max(0, 1 - (proportionalHeight / stageHeight));
+            AppState.rulerTopRatio = Math.max(0, Math.min(maxRatio, AppState.rulerTopRatio));
+            dom.opticalRuler.style.height = `${proportionalHeight}px`;
             dom.opticalRuler.style.top = `${AppState.rulerTopRatio * 100}%`;
-            dom.opticalRuler.style.height = `${AppState.rulerHeightPx}px`;
         }
 
-        /**
-         * Extrae semana y periodo de la página 1 del PDF ordenando los bloques por posición (Y, X)
-         */
-        async function extractHeaderMetadata(pdfDoc, fileName) {
-            const page1 = await pdfDoc.getPage(1);
-            const textContent = await page1.getTextContent();
-
-            // Ordenar fragmentos de arriba hacia abajo (Y descendente en PDF) y de izquierda a derecha (X ascendente)
-            const sortedItems = [...textContent.items]
-                .filter(item => item.str && item.str.trim().length > 0)
-                .sort((a, b) => {
-                    const yA = a.transform[5];
-                    const yB = b.transform[5];
-                    if (Math.abs(yA - yB) > 6) return yB - yA;
-                    return a.transform[4] - b.transform[4];
-                });
-
-            const rawOrdered = sortedItems.map(i => i.str.trim()).join(' ');
-            const normJoined = normalizeText(rawOrdered).replace(/\s+/g, ' ');
-
-            let weekLabel = 'SEMANA --';
-            let weekNum = null;
-            const fileMatch = normalizeText(fileName).match(/SEMANA\s*(\d+)/);
-            const docMatch = normJoined.match(/SEMANA\s*(\d+)/);
-            if (fileMatch) {
-                weekNum = parseInt(fileMatch[1], 10);
-                weekLabel = `SEMANA ${weekNum}`;
-            } else if (docMatch) {
-                weekNum = parseInt(docMatch[1], 10);
-                weekLabel = `SEMANA ${weekNum}`;
-            }
-
-            let periodText = 'No detectado en cabecera';
-            let startDate = null;
-
-            // Patrón flexible que admite "PERIODO del 30 de NOVIEMBRE 6 de DICIEMBRE de 2026" con o sin conectores
-            const periodRegex = /(?:PERIODO\s*)?(?:DEL\s+)?(\d{1,2})\s*(?:DE\s+)?(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)\s*(?:AL\s+)?(\d{1,2})\s*(?:DE\s+)?(ENERO|FEBRERO|MARZO|ABRIL|MAYO|JUNIO|JULIO|AGOSTO|SEPTIEMBRE|SETIEMBRE|OCTUBRE|NOVIEMBRE|DICIEMBRE)(?:\s*(?:DE\s+)?(\d{4}))?/;
-            const pMatch = normJoined.match(periodRegex);
-
-            if (pMatch) {
-                const d1 = parseInt(pMatch[1], 10);
-                const m1Name = pMatch[2];
-                const d2 = parseInt(pMatch[3], 10);
-                const m2Name = pMatch[4];
-                const year = pMatch[5] ? parseInt(pMatch[5], 10) : new Date().getFullYear();
-
-                const cap1 = m1Name.charAt(0) + m1Name.slice(1).toLowerCase();
-                const cap2 = m2Name.charAt(0) + m2Name.slice(1).toLowerCase();
-                periodText = `Del ${d1} de ${cap1} al ${d2} de ${cap2} de ${year}`;
-
-                if (MONTHS_MAP[m1Name] !== undefined) {
-                    startDate = new Date(year, MONTHS_MAP[m1Name], d1);
-                }
-            } else if (weekNum) {
-                // Respaldo automático calculando el lunes y domingo de esa semana ISO
-                const year = new Date().getFullYear();
-                const jan4 = new Date(year, 0, 4);
-                const dayOfWeek = jan4.getDay() || 7;
-                const mondayWeek1 = new Date(year, 0, 4 - dayOfWeek + 1);
-                const mondayTarget = new Date(mondayWeek1);
-                mondayTarget.setDate(mondayWeek1.getDate() + (weekNum - 1) * 7);
-                const sundayTarget = new Date(mondayTarget);
-                sundayTarget.setDate(mondayTarget.getDate() + 6);
-
-                const mNamesFull = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
-                periodText = `Del ${mondayTarget.getDate()} de ${mNamesFull[mondayTarget.getMonth()]} al ${sundayTarget.getDate()} de ${mNamesFull[sundayTarget.getMonth()]} de ${sundayTarget.getFullYear()}`;
-                startDate = mondayTarget;
-            }
-
-            AppState.weekLabel = weekLabel;
-            AppState.periodText = periodText;
-            AppState.startDate = startDate;
-
-            dom.metaSemana.textContent = weekLabel;
-            dom.metaPeriodo.textContent = periodText;
-        }
-
-        /**
-         * Auto-detección inicial de los bordes horizontales de la cuadrícula en la página actual
-         */
-        function autoDetectHorizontalGrid(ctx, width, height) {
-            const colCounts = new Int32Array(width);
-            const yStart = Math.floor(height * 0.08);
-            const yEnd = Math.floor(height * 0.92);
-            const imgData = ctx.getImageData(0, yStart, width, yEnd - yStart).data;
-            const rowsCount = yEnd - yStart;
-
-            for (let y = 0; y < rowsCount; y++) {
-                const rowOffset = y * width * 4;
-                for (let x = 0; x < width; x++) {
-                    const idx = rowOffset + x * 4;
-                    if (imgData[idx] < 65 && imgData[idx + 1] < 65 && imgData[idx + 2] < 65) {
-                        colCounts[x]++;
-                    }
-                }
-            }
-
-            const minHits = Math.floor(rowsCount * 0.35);
-            const lineXs = [];
-            let inLine = false;
-            let startX = 0;
-            for (let x = 0; x < width; x++) {
-                if (colCounts[x] >= minHits) {
-                    if (!inLine) { inLine = true; startX = x; }
-                } else if (inLine) {
-                    lineXs.push((startX + x - 1) / 2);
-                    inLine = false;
-                }
-            }
-
-            const validLines = lineXs.filter(x => x > width * 0.08 && x < width * 0.98);
-            if (validLines.length >= 10) {
-                const leftX = validLines[0];
-                const rightX = validLines[validLines.length - 1];
-                const leftPct = (leftX / width) * 100;
-                const rightPct = (rightX / width) * 100;
-                if (rightPct - leftPct > 55) {
-                    AppState.anchor6Pct = Number(leftPct.toFixed(1));
-                    AppState.anchor24Pct = Number(rightPct.toFixed(1));
-                    AppState.anchor12Pct = Number((leftPct + (rightPct - leftPct) * (12 / 36)).toFixed(1));
-                }
-            }
-        }
-
-        /**
-         * Renderiza una página concreta del PDF en el visor
-         */
-        async function renderPage(pageNum, autoCalibrate = false) {
-            if (!AppState.pdfDoc) return;
-            AppState.currentPage = Math.min(AppState.totalPages, Math.max(1, pageNum));
-
-            const page = await AppState.pdfDoc.getPage(AppState.currentPage);
-            const viewport = page.getViewport({ scale: 2.0 });
-            const canvas = dom.visiblePdfCanvas;
-            const ctx = canvas.getContext('2d', { willReadFrequently: true });
-
-            canvas.width = viewport.width;
-            canvas.height = viewport.height;
-
-            await page.render({ canvasContext: ctx, viewport }).promise;
-
-            dom.pageIndicator.textContent = `Página ${AppState.currentPage} / ${AppState.totalPages}`;
-            dom.btnPrevPage.disabled = AppState.currentPage <= 1;
-            dom.btnNextPage.disabled = AppState.currentPage >= AppState.totalPages;
-
-            if (autoCalibrate) {
-                autoDetectHorizontalGrid(ctx, canvas.width, canvas.height);
-            }
-
-            // Ajustar altura proporcional de la regla a una sola fila del PDF (~1.25% del alto, mitad de la anterior)
-            const stageHeight = dom.viewerStage.clientHeight || 500;
-            AppState.rulerHeightPx = Math.max(11, Math.round(stageHeight * 0.0125));
-            buildRulerGridOverlay();
-            updateRulerPosition();
-        }
-
-        /**
-         * Clasifica el color de un píxel dentro de una subcolumna horaria
-         */
         function classifyPixelColor(r, g, b) {
-            // Negro / líneas de cuadrícula
-            if (r < 55 && g < 55 && b < 55) return 'BORDE';
-
-            // Blanco / celda vacía
-            if (r > 232 && g > 232 && b > 232) return 'BLANCO';
-
-            // Naranja (turno ordinario): R alto, G medio, B bajo
-            if (r > 205 && g >= 110 && g <= 195 && b < 75) return 'NARANJA';
-
-            // Amarillo flúor (horas complementarias): R muy alto, G muy alto, B bajo
-            if (r > 215 && g > 215 && b < 95) return 'AMARILLO';
-
-            // Azul celeste (día compensatorio): B alto, R bajo
-            if (b > 180 && g > 135 && r < 85) return 'AZUL';
-
-            // Rojo (baja médica): R alto, G bajo, B bajo
-            if (r > 190 && g < 65 && b < 65) return 'ROJO';
-
-            // Gris (día libre): R, G, B muy cercanos entre sí en rango medio
-            const maxC = Math.max(r, g, b);
-            const minC = Math.min(r, g, b);
-            if ((maxC - minC) < 28 && maxC >= 85 && maxC <= 185) return 'GRIS';
-
-            return 'BLANCO';
+            if (r > 220 && g > 220 && b > 220) return 'EMPTY';
+            if (r < 45 && g < 45 && b < 45) return 'GRID';
+            if (r > 195 && g > 100 && g < 185 && b < 65) return 'NARANJA';
+            if (r > 210 && g > 210 && b < 95) return 'AMARILLO';
+            if (r > 180 && g < 70 && b < 70) return 'ROJO';
+            if (b > 175 && r < 85 && g > 110) return 'AZUL';
+            if (Math.abs(r - g) < 22 && Math.abs(g - b) < 22 && r >= 75 && r <= 185) return 'GRIS';
+            return 'EMPTY';
         }
 
-        /**
-         * Captura los 36 tramos de 30 minutos exactamente bajo la franja de la regla óptica
-         */
+        function detectEmployeeNameUnderRuler() {
+            const stageRect = dom.viewerStage.getBoundingClientRect();
+            if (!stageRect.height || !AppState.pageNameItems.length) return '';
+            const rulerCenterRatio = AppState.rulerTopRatio + (AppState.rulerHeightPx / (2 * stageRect.height));
+            let bestItem = null;
+            let bestDist = Infinity;
+
+            for (const item of AppState.pageNameItems) {
+                const dist = Math.abs(item.centerYRatio - rulerCenterRatio);
+                if (dist < bestDist) {
+                    bestDist = dist;
+                    bestItem = item;
+                }
+            }
+            if (bestItem && bestDist <= 0.016) {
+                return bestItem.name;
+            }
+            return '';
+        }
+
         function captureCurrentRulerRow() {
             const canvas = dom.visiblePdfCanvas;
             const ctx = canvas.getContext('2d', { willReadFrequently: true });
-            const stageH = dom.viewerStage.clientHeight || 1;
-            const scaleY = canvas.height / stageH;
+            const width = canvas.width;
+            const height = canvas.height;
+            const stageRect = dom.viewerStage.getBoundingClientRect();
 
-            const rulerTopCanvas = AppState.rulerTopRatio * canvas.height;
-            const rulerHeightCanvas = AppState.rulerHeightPx * scaleY;
-            const centerY = Math.round(rulerTopCanvas + rulerHeightCanvas / 2);
+            const centerY = Math.round((AppState.rulerTopRatio * height) + ((AppState.rulerHeightPx / (stageRect.height || height)) * height * 0.5));
+            const boundariesPct = getSlotBoundariesPct();
+            const slotStates = [];
 
-            const slots = [];
             for (let s = 0; s < 36; s++) {
-                const startPct = getInterpolatedSlotPct(s);
-                const endPct = getInterpolatedSlotPct(s + 1);
-                const midPct = (startPct + endPct) / 2;
-                const sampleX = Math.min(canvas.width - 1, Math.max(0, Math.round((midPct / 100) * canvas.width)));
+                const x1 = Math.floor((boundariesPct[s] / 100) * width);
+                const x2 = Math.floor((boundariesPct[s + 1] / 100) * width);
+                const span = Math.max(1, x2 - x1);
+                const sampleXs = [
+                    Math.min(width - 1, Math.max(0, Math.floor(x1 + span * 0.32))),
+                    Math.min(width - 1, Math.max(0, Math.floor(x1 + span * 0.50))),
+                    Math.min(width - 1, Math.max(0, Math.floor(x1 + span * 0.68)))
+                ];
+                const sampleYs = [-2, -1, 0, 1, 2].map(dy => Math.min(height - 1, Math.max(0, centerY + dy)));
 
-                const votes = { BLANCO: 0, NARANJA: 0, AMARILLO: 0, GRIS: 0, AZUL: 0, ROJO: 0 };
-                // Muestrear 5 puntos verticales muy centrados dentro de la franja fina de la regla
-                for (const dy of [-2, -1, 0, 1, 2]) {
-                    const y = Math.min(canvas.height - 1, Math.max(0, centerY + dy));
-                    const px = ctx.getImageData(sampleX, y, 1, 1).data;
-                    const type = classifyPixelColor(px[0], px[1], px[2]);
-                    if (type !== 'BORDE') {
-                        votes[type] = (votes[type] || 0) + 1;
+                const counts = { NARANJA: 0, AMARILLO: 0, GRIS: 0, AZUL: 0, ROJO: 0, EMPTY: 0 };
+                for (const sx of sampleXs) {
+                    for (const sy of sampleYs) {
+                        const px = ctx.getImageData(sx, sy, 1, 1).data;
+                        const kind = classifyPixelColor(px[0], px[1], px[2]);
+                        if (counts[kind] !== undefined) counts[kind]++;
                     }
                 }
 
-                let bestType = 'BLANCO';
-                let bestCount = -1;
-                for (const [k, v] of Object.entries(votes)) {
-                    if (v > bestCount) {
-                        bestCount = v;
-                        bestType = k;
+                let winner = 'EMPTY';
+                let maxVotes = 0;
+                for (const key of ['NARANJA', 'AMARILLO', 'ROJO', 'AZUL', 'GRIS']) {
+                    if (counts[key] > maxVotes && counts[key] >= 3) {
+                        maxVotes = counts[key];
+                        winner = key;
                     }
                 }
-                slots.push(bestType);
+                slotStates.push(winner);
             }
 
-            return interpretSlots(slots);
-        }
+            const totalGris = slotStates.filter(c => c === 'GRIS').length;
+            const totalAzul = slotStates.filter(c => c === 'AZUL').length;
+            const totalRojo = slotStates.filter(c => c === 'ROJO').length;
+            const workSlots = slotStates.filter(c => c === 'NARANJA' || c === 'AMARILLO').length;
 
-        /**
-         * Traduce los 36 tramos a bloques horarios legibles
-         */
-        function interpretSlots(slots) {
-            const countGray = slots.filter(s => s === 'GRIS').length;
-            const countBlue = slots.filter(s => s === 'AZUL').length;
-            const countRed = slots.filter(s => s === 'ROJO').length;
-            const countOrange = slots.filter(s => s === 'NARANJA').length;
-            const countYellow = slots.filter(s => s === 'AMARILLO').length;
-
-            if (countOrange === 0 && countYellow === 0) {
-                if (countBlue >= 12) return { status: 'COMPENSATORIO', label: 'Día Compensatorio', regularHours: 0, compHours: 0, segments: [] };
-                if (countRed >= 12) return { status: 'BAJA', label: 'Baja Médica', regularHours: 0, compHours: 0, segments: [] };
-                if (countGray >= 12) return { status: 'LIBRE', label: 'Día Libre', regularHours: 0, compHours: 0, segments: [] };
-                return { status: 'LIBRE', label: 'Sin turno / Libre', regularHours: 0, compHours: 0, segments: [] };
+            if (workSlots === 0) {
+                if (totalRojo >= 15) return { status: 'BAJA', label: 'Baja médica', regularHours: 0, compHours: 0, segments: [] };
+                if (totalAzul >= 15) return { status: 'COMPENSATORIO', label: 'Día Compensatorio', regularHours: 0, compHours: 0, segments: [] };
+                return { status: 'LIBRE', label: 'Día Libre', regularHours: 0, compHours: 0, segments: [] };
             }
 
             const segments = [];
             let i = 0;
             while (i < 36) {
-                const color = slots[i];
-                if (color === 'NARANJA' || color === 'AMARILLO') {
-                    const start = i;
-                    while (i < 36 && slots[i] === color) i++;
-                    const end = i;
-                    const hours = (end - start) * 0.5;
+                const st = slotStates[i];
+                if (st === 'NARANJA' || st === 'AMARILLO') {
+                    let j = i + 1;
+                    while (j < 36 && slotStates[j] === st) j++;
+                    const hours = (j - i) * 0.5;
                     segments.push({
-                        type: color === 'NARANJA' ? 'ORDINARIO' : 'COMPLEMENTARIO',
-                        startTime: slotIndexToTime(start),
-                        endTime: slotIndexToTime(end),
+                        type: st === 'AMARILLO' ? 'COMPLEMENTARIO' : 'ORDINARIO',
+                        startTime: slotIndexToTime(i),
+                        endTime: slotIndexToTime(j),
                         hours
                     });
+                    i = j;
                 } else {
                     i++;
                 }
@@ -873,21 +696,59 @@
 
             const regularHours = segments.filter(s => s.type === 'ORDINARIO').reduce((acc, s) => acc + s.hours, 0);
             const compHours = segments.filter(s => s.type === 'COMPLEMENTARIO').reduce((acc, s) => acc + s.hours, 0);
-            const regularSegments = segments.filter(s => s.type === 'ORDINARIO');
-            const isSplit = regularSegments.length > 1;
+            const workBlocksCount = segments.length;
 
             return {
-                status: isSplit ? 'TURNO_PARTIDO' : 'TRABAJO',
-                label: isSplit ? 'Turno Partido' : 'Jornada Normal',
+                status: 'TRABAJO',
+                label: workBlocksCount > 1 ? 'Turno Partido' : 'Jornada Normal',
                 regularHours,
                 compHours,
                 segments
             };
         }
 
-        /**
-         * Renderiza la Pantalla de Complemento lateral con los días capturados
-         */
+        async function renderPage(pageNum, autoCalibrate = false) {
+            if (!AppState.pdfDoc || pageNum < 1 || pageNum > AppState.totalPages) return;
+            AppState.currentPage = pageNum;
+            dom.pageIndicator.textContent = `Página ${pageNum} / ${AppState.totalPages}`;
+            dom.btnPrevPage.disabled = pageNum <= 1;
+            dom.btnNextPage.disabled = pageNum >= AppState.totalPages;
+
+            const page = await AppState.pdfDoc.getPage(pageNum);
+            const viewport = page.getViewport({ scale: 2.2 });
+            const canvas = dom.visiblePdfCanvas;
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
+            canvas.width = viewport.width;
+            canvas.height = viewport.height;
+
+            await page.render({ canvasContext: ctx, viewport }).promise;
+
+            // Indexar nombres de la columna izquierda de esta página
+            const textContent = await page.getTextContent();
+            const ignoredWords = new Set(['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO', 'TOTAL', 'TIENDA', 'SECCION', 'PERIODO', 'OBSERVACIONES']);
+            const nameItems = [];
+            for (const item of textContent.items) {
+                const raw = (item.str || '').trim();
+                const norm = normalizeText(raw);
+                if (!norm || norm.length < 2 || ignoredWords.has(norm) || /^\d/.test(norm)) continue;
+                const [vx, vy] = viewport.convertToViewportPoint(item.transform[4], item.transform[5]);
+                const xPct = (vx / viewport.width) * 100;
+                if (xPct < AppState.anchor6Pct) {
+                    nameItems.push({
+                        name: raw.toUpperCase(),
+                        centerYRatio: (vy - (item.height || 8)) / viewport.height
+                    });
+                }
+            }
+            AppState.pageNameItems = nameItems;
+
+            if (autoCalibrate) {
+                autoDetectHorizontalGrid(ctx, canvas.width, canvas.height);
+            }
+            buildRulerGridOverlay();
+            updateRulerPosition();
+        }
+
         function renderWeeklyComplement() {
             let capturedCount = 0;
             let totalOrd = 0;
@@ -897,62 +758,44 @@
             DAYS_ORDER.forEach((dayKey, idx) => {
                 const entry = AppState.capturedDays[dayKey];
                 const dateTag = getFormattedDateForDay(idx);
-                const dayTitle = `${DAY_DISPLAY_NAMES[dayKey]}${dateTag ? ` (${dateTag})` : ''}`;
+                const dayTitle = `${DAY_DISPLAY_NAMES[dayKey]}${dateTag ? ` · ${dateTag}` : ''}`;
 
-                if (!entry) {
-                    html += `
-                        <div class="rounded-2xl border border-dashed border-slate-200 bg-slate-50/60 px-3.5 py-2.5 flex items-center justify-between">
-                            <div>
-                                <p class="text-xs font-bold text-slate-500">${dayTitle}</p>
-                                <p class="text-[11px] text-slate-400">Pendiente de capturar</p>
-                            </div>
-                            <button type="button" data-select-day="${dayKey}" class="text-[11px] font-bold text-worten-red hover:underline">
-                                Elegir
-                            </button>
-                        </div>
-                    `;
-                } else {
+                if (entry) {
                     capturedCount++;
                     totalOrd += entry.regularHours;
                     totalComp += entry.compHours;
 
-                    let badgeHtml = '';
                     let detailHtml = '';
-
                     if (entry.status === 'LIBRE') {
-                        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-200 text-slate-700">Libre</span>`;
-                        detailHtml = `<p class="text-xs font-semibold text-slate-500">Día libre reglamentario</p>`;
+                        detailHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-200 text-slate-700">Día Libre</span>`;
                     } else if (entry.status === 'COMPENSATORIO') {
-                        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">Compensatorio</span>`;
-                        detailHtml = `<p class="text-xs font-semibold text-sky-700">Día compensatorio</p>`;
+                        detailHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-sky-100 text-sky-800">Día Compensatorio</span>`;
                     } else if (entry.status === 'BAJA') {
-                        badgeHtml = `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-100 text-red-700">Baja</span>`;
-                        detailHtml = `<p class="text-xs font-semibold text-red-700">Baja médica</p>`;
+                        detailHtml = `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-red-100 text-red-700">Baja Médica</span>`;
                     } else {
-                        const segTexts = entry.segments.map(seg => {
-                            if (seg.type === 'COMPLEMENTARIO') {
-                                return `<span class="inline-block bg-amber-100 text-amber-800 border border-amber-300 px-1.5 py-0.5 rounded-md font-bold text-[11px]">⭐ ${seg.startTime}–${seg.endTime} (${formatHours(seg.hours)})</span>`;
-                            }
-                            return `<span class="font-extrabold text-slate-800 text-xs">${seg.startTime} – ${seg.endTime}</span> <span class="text-[11px] text-slate-500">(${formatHours(seg.hours)})</span>`;
-                        });
-                        badgeHtml = entry.status === 'TURNO_PARTIDO'
-                            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-100 text-orange-700">Partido</span>`
-                            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">${formatHours(entry.regularHours + entry.compHours)}</span>`;
-                        detailHtml = `<div class="flex flex-wrap items-center gap-1.5 mt-0.5">${segTexts.join(' <span class="text-slate-300">/</span> ')}</div>`;
+                        detailHtml = entry.segments.map(s =>
+                            s.type === 'COMPLEMENTARIO'
+                                ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-900 mr-1">⭐ ${s.startTime}–${s.endTime} (${formatHours(s.hours)})</span>`
+                                : `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-bold bg-orange-100 text-orange-900 mr-1">${s.startTime}–${s.endTime} (${formatHours(s.hours)})</span>`
+                        ).join('');
                     }
 
                     html += `
-                        <div class="rounded-2xl border border-slate-200 bg-white px-3.5 py-2.5 shadow-2xs flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <div class="flex items-center gap-2">
-                                    <p class="text-xs font-extrabold text-slate-900">${dayTitle}</p>
-                                    ${badgeHtml}
-                                </div>
-                                ${detailHtml}
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 flex items-center justify-between gap-2">
+                            <div data-select-day="${dayKey}" class="cursor-pointer flex-1 min-w-0">
+                                <p class="text-xs font-extrabold text-slate-800">${dayTitle}</p>
+                                <div class="mt-1 flex flex-wrap gap-1">${detailHtml}</div>
                             </div>
-                            <button type="button" data-remove-day="${dayKey}" title="Borrar captura de este día" class="text-slate-400 hover:text-red-600 text-xs font-bold p-1 transition">
+                            <button type="button" data-remove-day="${dayKey}" title="Borrar captura" class="w-7 h-7 rounded-lg text-slate-400 hover:text-worten-red hover:bg-rose-50 flex items-center justify-center text-xs font-bold shrink-0">
                                 ✕
                             </button>
+                        </div>
+                    `;
+                } else {
+                    html += `
+                        <div data-select-day="${dayKey}" class="cursor-pointer border border-dashed border-slate-200 hover:border-slate-300 rounded-2xl p-2.5 flex items-center justify-between text-slate-400">
+                            <span class="text-xs font-semibold">${dayTitle}</span>
+                            <span class="text-[11px]">Pendiente</span>
                         </div>
                     `;
                 }
@@ -965,9 +808,6 @@
             dom.sideTotalAll.textContent = formatHours(totalOrd + totalComp);
         }
 
-        /**
-         * Abre el modal final con el resumen semanal completo
-         */
         function openSummaryModal() {
             const empName = (dom.employeeNameInput.value || 'EMPLEADO').trim().toUpperCase();
             dom.modalWeekBadge.textContent = AppState.weekLabel;
@@ -981,49 +821,45 @@
             DAYS_ORDER.forEach((dayKey, idx) => {
                 const entry = AppState.capturedDays[dayKey];
                 const dateTag = getFormattedDateForDay(idx);
-                const fullDayName = `${DAY_DISPLAY_NAMES[dayKey]}${dateTag ? ` · ${dateTag}` : ''}`;
+                const dayTitle = `${DAY_DISPLAY_NAMES[dayKey]}${dateTag ? ` (${dateTag})` : ''}`;
 
                 if (!entry) {
                     daysHtml += `
-                        <div class="bg-white/70 rounded-2xl border border-dashed border-slate-300 px-4 py-3 flex items-center justify-between">
-                            <span class="text-sm font-bold text-slate-500">${fullDayName}</span>
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between opacity-60">
+                            <span class="text-sm font-bold text-slate-700">${dayTitle}</span>
                             <span class="text-xs font-semibold text-slate-400">Sin capturar</span>
                         </div>
                     `;
-                    return;
-                }
-
-                totalOrd += entry.regularHours;
-                totalComp += entry.compHours;
-
-                if (entry.status === 'LIBRE' || entry.status === 'COMPENSATORIO' || entry.status === 'BAJA') {
-                    const styleMap = {
-                        LIBRE: 'bg-slate-100 text-slate-700 border-slate-200',
-                        COMPENSATORIO: 'bg-sky-50 text-sky-800 border-sky-200',
-                        BAJA: 'bg-red-50 text-red-800 border-red-200'
-                    };
+                } else if (entry.status === 'LIBRE' || entry.status === 'COMPENSATORIO' || entry.status === 'BAJA') {
+                    const badgeStyle = entry.status === 'BAJA'
+                        ? 'bg-red-100 text-red-700'
+                        : entry.status === 'COMPENSATORIO'
+                        ? 'bg-sky-100 text-sky-800'
+                        : 'bg-slate-200 text-slate-700';
                     daysHtml += `
-                        <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex items-center justify-between">
-                            <span class="text-sm font-extrabold text-slate-800">${fullDayName}</span>
-                            <span class="px-3 py-1 rounded-full text-xs font-bold border ${styleMap[entry.status]}">${entry.label}</span>
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex items-center justify-between">
+                            <span class="text-sm font-bold text-slate-800">${dayTitle}</span>
+                            <span class="px-3 py-1 rounded-full text-xs font-extrabold ${badgeStyle}">${entry.label}</span>
                         </div>
                     `;
                 } else {
-                    const blocksHtml = entry.segments.map(seg => {
-                        if (seg.type === 'COMPLEMENTARIO') {
-                            return `<span class="px-2.5 py-1 rounded-xl bg-amber-100 text-amber-900 border border-amber-300 text-xs font-extrabold">⭐ Comp: ${seg.startTime} – ${seg.endTime} (${formatHours(seg.hours)})</span>`;
-                        }
-                        return `<span class="px-3 py-1 rounded-xl bg-orange-50 text-orange-900 border border-orange-200 text-xs sm:text-sm font-extrabold">${seg.startTime} – ${seg.endTime} <span class="font-semibold text-orange-700">(${formatHours(seg.hours)})</span></span>`;
-                    }).join('');
-
+                    const dayTotal = entry.regularHours + entry.compHours;
+                    totalOrd += entry.regularHours;
+                    totalComp += entry.compHours;
+                    const tramosHtml = entry.segments.map(s =>
+                        s.type === 'COMPLEMENTARIO'
+                            ? `<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-amber-100 text-amber-900">⭐ ${s.startTime} – ${s.endTime} (${formatHours(s.hours)})</span>`
+                            : `<span class="px-2.5 py-1 rounded-xl text-xs font-extrabold bg-orange-100 text-orange-900">${s.startTime} – ${s.endTime} (${formatHours(s.hours)})</span>`
+                    ).join(' ');
                     daysHtml += `
-                        <div class="bg-white rounded-2xl border border-slate-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 flex flex-wrap items-center justify-between gap-2">
                             <div>
-                                <p class="text-sm font-extrabold text-slate-900">${fullDayName}</p>
+                                <p class="text-sm font-extrabold text-slate-900">${dayTitle}</p>
                                 <p class="text-[11px] font-semibold text-slate-500">${entry.label}</p>
                             </div>
                             <div class="flex flex-wrap items-center gap-1.5">
-                                ${blocksHtml}
+                                ${tramosHtml}
+                                <span class="ml-1 text-xs font-extrabold text-slate-800 bg-slate-100 px-2.5 py-1 rounded-lg">${formatHours(dayTotal)}</span>
                             </div>
                         </div>
                     `;
@@ -1034,12 +870,135 @@
             dom.modalTotalOrd.textContent = formatHours(totalOrd);
             dom.modalTotalComp.textContent = formatHours(totalComp);
             dom.modalTotalAll.textContent = formatHours(totalOrd + totalComp);
-
             dom.resultModal.classList.remove('hidden');
         }
 
         function closeSummaryModal() {
             dom.resultModal.classList.add('hidden');
+        }
+
+        /**
+         * Detecta automáticamente los bordes horizontales de la tabla (ejes 06:00, 12:00 y 24:00)
+         * analizando las líneas verticales de la cuadrícula en el canvas renderizado.
+         */
+        function autoDetectHorizontalGrid(ctx, width, height) {
+            try {
+                const startY = Math.floor(height * 0.15);
+                const endY = Math.floor(height * 0.85);
+                const stepY = Math.max(1, Math.floor((endY - startY) / 120));
+                const darkCounts = new Int32Array(width);
+                let totalSamples = 0;
+
+                for (let y = startY; y < endY; y += stepY) {
+                    const row = ctx.getImageData(0, y, width, 1).data;
+                    totalSamples++;
+                    for (let x = 0; x < width; x++) {
+                        const idx = x * 4;
+                        if (row[idx] < 65 && row[idx + 1] < 65 && row[idx + 2] < 65) {
+                            darkCounts[x]++;
+                        }
+                    }
+                }
+
+                const threshold = totalSamples * 0.35;
+                const verticalLines = [];
+                let inLine = false;
+                let lineStart = 0;
+
+                for (let x = 0; x < width; x++) {
+                    if (darkCounts[x] >= threshold) {
+                        if (!inLine) {
+                            inLine = true;
+                            lineStart = x;
+                        }
+                    } else if (inLine) {
+                        verticalLines.push((lineStart + x - 1) / 2);
+                        inLine = false;
+                    }
+                }
+
+                // Filtrar líneas que caen dentro de la zona de horarios (descartando borde izquierdo de nombres)
+                const gridLines = verticalLines.filter(x => x > width * 0.08 && x < width * 0.98);
+                if (gridLines.length >= 10) {
+                    const leftPx = gridLines[0];
+                    const rightPx = gridLines[gridLines.length - 1];
+                    const leftPct = (leftPx / width) * 100;
+                    const rightPct = (rightPx / width) * 100;
+                    if ((rightPct - leftPct) > 55) {
+                        AppState.anchor6Pct = Number(leftPct.toFixed(1));
+                        AppState.anchor24Pct = Number(rightPct.toFixed(1));
+                        AppState.anchor12Pct = Number((leftPct + (rightPct - leftPct) * (12 / 36)).toFixed(1));
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('Calibración automática por defecto:', e);
+            }
+            AppState.anchor6Pct = 12.6;
+            AppState.anchor12Pct = 40.1;
+            AppState.anchor24Pct = 95.1;
+        }
+
+        /**
+         * Extrae la semana y el periodo comprendido ordenando geométricamente los textos de la página 1.
+         */
+        async function extractHeaderMetadata(pdfDoc, fileName) {
+            const weekMatchFile = (fileName || '').match(/SEMANA\s*(\d+)/i);
+            let detectedWeek = weekMatchFile ? `SEMANA ${weekMatchFile[1]}` : 'SEMANA --';
+            let detectedPeriod = '';
+            AppState.startDate = null;
+
+            try {
+                const page1 = await pdfDoc.getPage(1);
+                const textContent = await page1.getTextContent();
+
+                // Ordenar fragmentos por Y descendente (arriba->abajo) y X ascendente (izquierda->derecha)
+                const sortedItems = textContent.items
+                    .filter(it => it.str && it.str.trim().length > 0)
+                    .sort((a, b) => {
+                        const yDiff = Math.abs(b.transform[5] - a.transform[5]);
+                        if (yDiff > 4) return b.transform[5] - a.transform[5];
+                        return a.transform[4] - b.transform[4];
+                    });
+
+                const fullText = sortedItems.map(it => it.str.trim()).join(' ');
+                const normFull = normalizeText(fullText);
+
+                if (detectedWeek === 'SEMANA --') {
+                    const weekMatchText = normFull.match(/SEMANA\s*(\d+)/);
+                    if (weekMatchText) detectedWeek = `SEMANA ${weekMatchText[1]}`;
+                }
+
+                // Buscar patrón: DEL [30] DE [NOVIEMBRE] [6] DE [DICIEMBRE] DE [2026]
+                const periodRegex = /(?:PERIODO\s*)?(?:DEL\s*)?(\d{1,2})\s*(?:DE\s*)?([A-ZÁÉÍÓÚ]+)\s*(?:AL\s*|-?\s*)?(\d{1,2})\s*(?:DE\s*)?([A-ZÁÉÍÓÚ]+)\s*(?:DE\s*|DEL\s*)?(20\d{2})/;
+                const m = normFull.match(periodRegex);
+
+                if (m) {
+                    const d1 = parseInt(m[1], 10);
+                    const m1Name = m[2];
+                    const d2 = parseInt(m[3], 10);
+                    const m2Name = m[4];
+                    const year2 = parseInt(m[5], 10);
+
+                    const m1Idx = MONTHS_MAP[m1Name];
+                    const m2Idx = MONTHS_MAP[m2Name];
+
+                    if (m1Idx !== undefined && m2Idx !== undefined) {
+                        const year1 = m1Idx > m2Idx ? year2 - 1 : year2;
+                        AppState.startDate = new Date(year1, m1Idx, d1);
+                        const capM1 = m1Name.charAt(0) + m1Name.slice(1).toLowerCase();
+                        const capM2 = m2Name.charAt(0) + m2Name.slice(1).toLowerCase();
+                        detectedPeriod = `Del ${d1} de ${capM1} al ${d2} de ${capM2} de ${year2}`;
+                    }
+                }
+            } catch (err) {
+                console.warn('Error leyendo cabecera de página 1:', err);
+            }
+
+            AppState.weekLabel = detectedWeek;
+            AppState.periodText = detectedPeriod || 'Periodo no especificado';
+            dom.metaSemana.textContent = AppState.weekLabel;
+            dom.metaPeriodo.textContent = AppState.periodText;
         }
 
         /**
@@ -1060,6 +1019,7 @@
                 AppState.totalPages = pdfDoc.numPages;
                 AppState.currentPage = 1;
                 AppState.capturedDays = {};
+                dom.employeeNameInput.value = '';
 
                 await extractHeaderMetadata(pdfDoc, file.name);
 
@@ -1186,14 +1146,20 @@
         // Botón Capturar fila en el día elegido
         dom.btnCaptureRow.addEventListener('click', () => {
             const dayKey = dom.targetDaySelect.value;
+            const detectedName = detectEmployeeNameUnderRuler();
+            if (detectedName) {
+                dom.employeeNameInput.value = detectedName;
+            }
+
             const result = captureCurrentRulerRow();
             AppState.capturedDays[dayKey] = result;
             renderWeeklyComplement();
 
+            const empTag = detectedName ? ` (${detectedName})` : '';
             const summaryStr = result.segments.length
                 ? result.segments.map(s => `${s.startTime}-${s.endTime}`).join(' / ')
                 : result.label;
-            showToast(`${DAY_DISPLAY_NAMES[dayKey]} capturado: ${summaryStr}`, '✅');
+            showToast(`${DAY_DISPLAY_NAMES[dayKey]}${empTag}: ${summaryStr}`, '✅');
 
             // Avanzar automáticamente al siguiente día de la semana en el selector
             const currentIdx = DAYS_ORDER.indexOf(dayKey);
@@ -1574,8 +1540,6 @@
 
         window.addEventListener('resize', () => {
             if (!dom.workspaceSection.classList.contains('hidden')) {
-                const stageHeight = dom.viewerStage.clientHeight || 500;
-                AppState.rulerHeightPx = Math.max(11, Math.round(stageHeight * 0.0125));
                 updateRulerPosition();
             }
         });
