@@ -1544,5 +1544,382 @@
             }
         });
     </script>
+    <!-- ============================================================
+         FUNCIÓN ADICIONAL (19 dic 2026): CAPTURA AUTOMÁTICA
+         Bloque añadido sin modificar el código de la regla manual.
+         Lee la capa de texto del PDF con coordenadas, rellena el
+         desplegable de trabajadores y, al pulsar «Automático»,
+         captura los 7 días en el mismo formato que usa la regla,
+         para que el resumen y el PDF de resultado sean los mismos.
+         ============================================================ -->
+    <script>
+    (function () {
+        'use strict';
+
+        /*AUTO-PURE-START*/
+        var AUTO_DAYS = ['LUNES', 'MARTES', 'MIERCOLES', 'JUEVES', 'VIERNES', 'SABADO', 'DOMINGO'];
+        function autoNorm(s) {
+            return (s || '').toUpperCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ').trim();
+        }
+        // items: [{page, x (centro), x0 (izquierda), y (línea base, origen abajo), t, pageWidth}]
+        function autoParsePlanning(items) {
+            var words = items.slice().sort(function (a, b) {
+                return a.page - b.page || b.y - a.y || a.x - b.x;
+            });
+            function isHourHeader(t) { return /^\d{1,2}-\d{1,2}$/.test(t); }
+            function isDayHeader(w) {
+                if (AUTO_DAYS.indexOf(autoNorm(w.t)) === -1) return false;
+                if (w.x0 >= w.pageWidth * 0.11) return false;
+                var hrs = words.filter(function (z) {
+                    return z.page === w.page && Math.abs(z.y - w.y) < 3 && isHourHeader(z.t.trim());
+                });
+                return hrs.length >= 10;
+            }
+            var headers = words.filter(isDayHeader);
+            var names = [];
+            var sections = {};
+            headers.forEach(function (hw) {
+                var day = autoNorm(hw.t);
+                var hrs = words.filter(function (z) {
+                    return z.page === hw.page && Math.abs(z.y - hw.y) < 3 && isHourHeader(z.t.trim());
+                }).sort(function (a, b) { return a.x - b.x; });
+                // Calibración de la rejilla: regresión hora -> centro de columna
+                var pts = hrs.map(function (h) { return [parseInt(h.t.split('-')[0], 10), h.x]; });
+                var n = pts.length, sx = 0, sy = 0, sxx = 0, sxy = 0;
+                pts.forEach(function (p) { sx += p[0]; sy += p[1]; sxx += p[0] * p[0]; sxy += p[0] * p[1]; });
+                var slope = (n * sxy - sx * sy) / (n * sxx - sx * sx);
+                var inter = (sy - slope * sx) / n;
+                var slotW = slope / 2;
+                var firstSlotCenter = inter + slope * 6 - slotW / 2;
+                // Filas tras la cabecera hasta la fila TOTAL o la siguiente cabecera de día
+                var startIdx = words.indexOf(hw);
+                var rows = [];
+                for (var i = startIdx + 1; i < words.length; i++) {
+                    var w = words[i];
+                    if (isDayHeader(w)) break;
+                    if (autoNorm(w.t) === 'TOTAL' && w.x0 < w.pageWidth * 0.11) break;
+                    if (autoNorm(w.t) === 'OBSERVACIONES') break;
+                    var row = null;
+                    for (var r = 0; r < rows.length; r++) {
+                        if (rows[r].page === w.page && Math.abs(rows[r].y - w.y) < 2.5) { row = rows[r]; break; }
+                    }
+                    if (!row) { row = { page: w.page, y: w.y, items: [] }; rows.push(row); }
+                    row.items.push(w);
+                }
+                var sec = {};
+                rows.forEach(function (row) {
+                    var nameParts = row.items.filter(function (z) {
+                        return z.x0 < z.pageWidth * 0.095 && !/^[\d.,]+$/.test(z.t.trim());
+                    }).sort(function (a, b) { return a.x - b.x; });
+                    if (!nameParts.length) return;
+                    var name = nameParts.map(function (z) { return z.t.trim(); }).join(' ').toUpperCase();
+                    if (AUTO_DAYS.indexOf(autoNorm(name)) !== -1 || autoNorm(name) === 'TOTAL') return;
+                    var slots = new Array(36).fill('');
+                    row.items.forEach(function (z) {
+                        var t = z.t.trim();
+                        if (/^[nNlLbdc]+$/.test(t)) {
+                            // Una letra por media hora; si vinieran pegadas, se reparten por su ancho
+                            for (var k = 0; k < t.length; k++) {
+                                var cx = t.length === 1 ? z.x : (z.x0 + (z.width || slotW) * (k + 0.5) / t.length);
+                                var si = Math.round((cx - firstSlotCenter) / slotW);
+                                if (si >= 0 && si < 36) slots[si] = t[k];
+                            }
+                        }
+                    });
+                    var nums = row.items.filter(function (z) {
+                        return z.x > z.pageWidth * 0.69 && /^\d+\.\d+$/.test(z.t.trim());
+                    }).sort(function (a, b) { return a.x - b.x; })
+                      .map(function (z) { return parseFloat(z.t); });
+                    sec[name] = { slots: slots, nums: nums };
+                    if (names.indexOf(name) === -1) names.push(name);
+                });
+                sections[day] = sec;
+            });
+            return { names: names, sections: sections };
+        }
+        function autoSlotTime(k) {
+            var mins = 6 * 60 + k * 30;
+            return String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0');
+        }
+        // Convierte las 36 medias horas en el mismo formato que captura la regla manual
+        function autoSlotsToEntry(slots) {
+            var segments = [];
+            var i = 0;
+            while (i < 36) {
+                var c = slots[i];
+                if (c === 'n' || c === 'N' || c === 'c') {
+                    var type = c === 'c' ? 'COMPLEMENTARIO' : 'ORDINARIO';
+                    var j = i + 1;
+                    while (j < 36) {
+                        var cj = slots[j];
+                        var tj = cj === 'c' ? 'COMPLEMENTARIO' : (cj === 'n' || cj === 'N') ? 'ORDINARIO' : '';
+                        if (tj !== type) break;
+                        j++;
+                    }
+                    segments.push({ type: type, startTime: autoSlotTime(i), endTime: autoSlotTime(j), hours: (j - i) * 0.5 });
+                    i = j;
+                } else i++;
+            }
+            var regular = segments.filter(function (s) { return s.type === 'ORDINARIO'; })
+                                  .reduce(function (a, s) { return a + s.hours; }, 0);
+            var comp = segments.filter(function (s) { return s.type === 'COMPLEMENTARIO'; })
+                               .reduce(function (a, s) { return a + s.hours; }, 0);
+            if (!segments.length) {
+                var aus = slots.filter(function (c) { return c === 'b' || c === 'd'; }).length;
+                if (aus >= 10) return { status: 'BAJA', label: 'Ausencia (sin horas)', regularHours: 0, compHours: 0, segments: [] };
+                return { status: 'LIBRE', label: 'Día Libre', regularHours: 0, compHours: 0, segments: [] };
+            }
+            return {
+                status: 'TRABAJO',
+                label: segments.length > 1 ? 'Turno Partido' : 'Jornada Normal',
+                regularHours: regular, compHours: comp, segments: segments
+            };
+        }
+        /*AUTO-PURE-END*/
+
+        // ---------- Interfaz (panel añadido, no toca la regla) ----------
+        var autoData = null;      // {names, sections} del PDF cargado
+        var autoWorker = '';
+        var panel = document.createElement('section');
+        panel.id = 'autoCapturePanel';
+        panel.className = 'bg-white rounded-3xl border-2 border-emerald-300 p-4 sm:p-5 shadow-sm';
+        panel.innerHTML =
+            '<div class="flex flex-wrap items-end gap-3">' +
+              '<div class="flex-1 min-w-[180px]">' +
+                '<label for="autoWorkerSelect" class="block text-xs font-extrabold text-slate-600 uppercase tracking-wide mb-1">Trabajador</label>' +
+                '<select id="autoWorkerSelect" class="w-full bg-slate-50 border border-slate-300 text-slate-800 text-sm font-bold rounded-xl px-3 py-2.5 focus:outline-none focus:border-emerald-500 cursor-pointer">' +
+                  '<option value="">Carga el PDF del planning…</option>' +
+                '</select>' +
+              '</div>' +
+              '<button type="button" id="btnAutoCapture" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm px-6 py-3 rounded-xl flex items-center justify-center gap-2 shrink-0">⚡ Automático</button>' +
+            '</div>' +
+            '<p id="autoCaptureStatus" class="text-xs font-semibold text-slate-500 mt-2">Captura automática: elige tu nombre y pulsa Automático. La regla manual sigue disponible abajo.</p>' +
+            '<div id="autoCorrectionBox" class="hidden mt-3 border-t border-slate-200 pt-3">' +
+              '<p class="text-xs font-extrabold text-slate-600 uppercase tracking-wide mb-2">Corregir tramos (si hace falta)</p>' +
+              '<div id="autoCorrectionRows" class="space-y-1.5"></div>' +
+              '<p class="text-[11px] text-slate-400 mt-1">Formato: 18:00-22:00 · varios tramos separados por / · añade «c» al final para complementarias (ej. 18:00-20:00c) · LIBRE o BAJA</p>' +
+              '<div class="flex flex-wrap gap-2 mt-2">' +
+                '<button type="button" id="btnAutoApplyFix" class="bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs px-4 py-2.5 rounded-xl">Aplicar correcciones</button>' +
+                '<button type="button" id="btnAutoExportSession" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl">Exportar sesión</button>' +
+                '<label class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs px-4 py-2.5 rounded-xl cursor-pointer">Importar sesión' +
+                  '<input type="file" id="autoImportSession" accept="application/json" class="hidden"></label>' +
+              '</div>' +
+            '</div>' +
+            '<p class="text-[11px] text-slate-400 mt-2">Captura automática · versión 19 dic 2026</p>';
+        var workspace = document.getElementById('workspaceSection');
+        if (workspace) workspace.insertBefore(panel, workspace.firstChild);
+
+        var sel = document.getElementById('autoWorkerSelect');
+        var statusEl = document.getElementById('autoCaptureStatus');
+
+        function setStatus(msg, ok) {
+            statusEl.textContent = msg;
+            statusEl.className = 'text-xs font-semibold mt-2 ' + (ok === true ? 'text-emerald-700' : ok === false ? 'text-red-600' : 'text-slate-500');
+        }
+
+        async function readPlanningItems() {
+            if (typeof AppState === 'undefined' || !AppState.pdfDoc) return null;
+            var items = [];
+            for (var p = 1; p <= AppState.pdfDoc.numPages; p++) {
+                var page = await AppState.pdfDoc.getPage(p);
+                var viewport = page.getViewport({ scale: 1 });
+                var tc = await page.getTextContent();
+                tc.items.forEach(function (it) {
+                    var t = (it.str || '').trim();
+                    if (!t) return;
+                    items.push({
+                        page: p,
+                        x: it.transform[4] + (it.width || 0) / 2,
+                        x0: it.transform[4],
+                        y: it.transform[5],
+                        width: it.width || 0,
+                        t: t,
+                        pageWidth: viewport.width
+                    });
+                });
+            }
+            return items;
+        }
+
+        async function refreshWorkers() {
+            var items = await readPlanningItems();
+            if (!items) return;
+            autoData = autoParsePlanning(items);
+            if (!autoData.names.length) {
+                setStatus('No detecté trabajadores en la capa de texto de este PDF. Puedes seguir con la regla manual.', false);
+                return;
+            }
+            sel.innerHTML = autoData.names.map(function (nm) {
+                return '<option value="' + nm.replace(/"/g, '&quot;') + '">' + nm + '</option>';
+            }).join('');
+            if (autoData.names.indexOf('DAVID.L') !== -1) sel.value = 'DAVID.L';
+            setStatus(autoData.names.length + ' trabajadores detectados. Elige tu nombre y pulsa ⚡ Automático.', true);
+        }
+
+        function entryToText(entry) {
+            if (!entry || !entry.segments.length) return entry && entry.status === 'BAJA' ? 'BAJA' : 'LIBRE';
+            return entry.segments.map(function (s) {
+                return s.startTime + '-' + s.endTime + (s.type === 'COMPLEMENTARIO' ? 'c' : '');
+            }).join(' / ');
+        }
+
+        function showCorrections() {
+            var box = document.getElementById('autoCorrectionBox');
+            var rows = document.getElementById('autoCorrectionRows');
+            rows.innerHTML = AUTO_DAYS.map(function (day, idx) {
+                var label = (typeof DAY_DISPLAY_NAMES !== 'undefined' ? DAY_DISPLAY_NAMES[day] : day);
+                return '<div class="flex items-center gap-2">' +
+                    '<span class="text-xs font-bold text-slate-600 w-24 shrink-0">' + label + '</span>' +
+                    '<input type="text" data-auto-day="' + day + '" value="' + entryToText(AppState.capturedDays[day]) + '" ' +
+                    'class="flex-1 min-w-0 bg-slate-50 border border-slate-300 rounded-lg px-2.5 py-1.5 text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">' +
+                    '</div>';
+            }).join('');
+            box.classList.remove('hidden');
+        }
+
+        function saveSession() {
+            try {
+                localStorage.setItem('reglaHorariosAutoSession', JSON.stringify({
+                    worker: autoWorker,
+                    weekLabel: AppState.weekLabel,
+                    periodText: AppState.periodText,
+                    capturedDays: AppState.capturedDays,
+                    savedAt: new Date().toISOString()
+                }));
+            } catch (e) { /* almacenamiento no disponible */ }
+        }
+
+        async function autoCapture() {
+            if (!autoData) await refreshWorkers();
+            if (!autoData || !autoData.names.length) {
+                setStatus('Primero carga el PDF del planning.', false);
+                return;
+            }
+            var worker = sel.value;
+            if (!worker) { setStatus('Elige un trabajador de la lista.', false); return; }
+            var warnings = [];
+            var totalOrd = 0, totalComp = 0;
+            AUTO_DAYS.forEach(function (day) {
+                var sec = autoData.sections[day] || {};
+                var rec = sec[worker];
+                if (!rec) { warnings.push(day + ': no aparece en el planning'); return; }
+                var entry = autoSlotsToEntry(rec.slots);
+                AppState.capturedDays[day] = entry;
+                totalOrd += entry.regularHours;
+                totalComp += entry.compHours;
+                var calc = entry.regularHours + entry.compHours;
+                if (rec.nums.length && Math.abs(calc - rec.nums[0]) > 0.01) {
+                    warnings.push(day + ': calculado ' + calc + 'h ≠ TOTAL del planning ' + rec.nums[0] + 'h');
+                }
+                if (day === 'DOMINGO' && rec.nums.length >= 3) {
+                    if (Math.abs(totalOrd - rec.nums[1]) > 0.01) warnings.push('Semana: ordinarias calculadas ' + totalOrd + 'h ≠ planning ' + rec.nums[1] + 'h');
+                    if (Math.abs(totalComp - rec.nums[2]) > 0.01) warnings.push('Semana: complementarias calculadas ' + totalComp + 'h ≠ planning ' + rec.nums[2] + 'h');
+                }
+            });
+            autoWorker = worker;
+            if (typeof dom !== 'undefined' && dom.employeeNameInput) dom.employeeNameInput.value = worker;
+            if (typeof renderWeeklyComplement === 'function') renderWeeklyComplement();
+            showCorrections();
+            saveSession();
+            var total = totalOrd + totalComp;
+            if (warnings.length) {
+                setStatus('⚠️ Capturado ' + worker + ' (' + total + 'h), pero no cuadra: ' + warnings.join(' · ') + '. Revisa o corrige los tramos.', false);
+            } else {
+                setStatus('✅ Capturado ' + worker + ': ' + total + 'h en la semana, cuadrando con los TOTALES del planning. Ya puedes ver el resumen o generar el PDF.', true);
+            }
+            if (typeof showToast === 'function') showToast('Captura automática de ' + worker + ' lista (' + total + 'h).', '⚡');
+        }
+
+        function parseFixText(text) {
+            var t = (text || '').trim().toUpperCase();
+            if (!t || t === 'LIBRE') return { status: 'LIBRE', label: 'Día Libre', regularHours: 0, compHours: 0, segments: [] };
+            if (t === 'BAJA') return { status: 'BAJA', label: 'Ausencia (sin horas)', regularHours: 0, compHours: 0, segments: [] };
+            var segments = [];
+            t.split('/').forEach(function (part) {
+                var m = part.trim().match(/^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\s*(C)?$/);
+                if (!m) return;
+                var start = parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+                var end = parseInt(m[3], 10) * 60 + parseInt(m[4], 10);
+                if (end <= start) return;
+                segments.push({
+                    type: m[5] ? 'COMPLEMENTARIO' : 'ORDINARIO',
+                    startTime: String(Math.floor(start / 60)).padStart(2, '0') + ':' + String(start % 60).padStart(2, '0'),
+                    endTime: String(Math.floor(end / 60)).padStart(2, '0') + ':' + String(end % 60).padStart(2, '0'),
+                    hours: (end - start) / 60
+                });
+            });
+            var regular = segments.filter(function (s) { return s.type === 'ORDINARIO'; }).reduce(function (a, s) { return a + s.hours; }, 0);
+            var comp = segments.filter(function (s) { return s.type === 'COMPLEMENTARIO'; }).reduce(function (a, s) { return a + s.hours; }, 0);
+            return {
+                status: segments.length ? 'TRABAJO' : 'LIBRE',
+                label: segments.length > 1 ? 'Turno Partido' : segments.length ? 'Jornada Normal' : 'Día Libre',
+                regularHours: regular, compHours: comp, segments: segments
+            };
+        }
+
+        document.getElementById('btnAutoCapture').addEventListener('click', autoCapture);
+        document.getElementById('btnAutoApplyFix').addEventListener('click', function () {
+            document.querySelectorAll('[data-auto-day]').forEach(function (input) {
+                AppState.capturedDays[input.getAttribute('data-auto-day')] = parseFixText(input.value);
+            });
+            if (typeof renderWeeklyComplement === 'function') renderWeeklyComplement();
+            saveSession();
+            setStatus('Correcciones aplicadas. Revisa el resumen antes de generar el PDF.', true);
+        });
+        document.getElementById('btnAutoExportSession').addEventListener('click', function () {
+            var data = {
+                worker: autoWorker || sel.value,
+                weekLabel: AppState.weekLabel,
+                periodText: AppState.periodText,
+                capturedDays: AppState.capturedDays,
+                savedAt: new Date().toISOString()
+            };
+            var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+            var a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = 'sesion-horario-' + (data.worker || 'trabajador').replace(/[^A-Z0-9_-]/gi, '_') + '-' +
+                         data.savedAt.slice(0, 10) + '.json';
+            a.click();
+            URL.revokeObjectURL(a.href);
+        });
+        document.getElementById('autoImportSession').addEventListener('change', function (e) {
+            var file = e.target.files[0];
+            if (!file) return;
+            file.text().then(function (txt) {
+                try {
+                    var data = JSON.parse(txt);
+                    if (data.capturedDays) AppState.capturedDays = data.capturedDays;
+                    autoWorker = data.worker || '';
+                    if (autoWorker && typeof dom !== 'undefined' && dom.employeeNameInput) dom.employeeNameInput.value = autoWorker;
+                    if (typeof renderWeeklyComplement === 'function') renderWeeklyComplement();
+                    showCorrections();
+                    saveSession();
+                    setStatus('Sesión importada' + (autoWorker ? ' de ' + autoWorker : '') + '.', true);
+                } catch (err) {
+                    setStatus('Ese archivo no es una sesión válida.', false);
+                }
+            });
+            e.target.value = '';
+        });
+
+        // Al cargar un PDF (input o arrastrar), esperar a que la app lo abra y rellenar el desplegable
+        function watchForPdf() {
+            var prevDoc = (typeof AppState !== 'undefined') ? AppState.pdfDoc : null;
+            var tries = 0;
+            var timer = setInterval(function () {
+                tries++;
+                if (typeof AppState !== 'undefined' && AppState.pdfDoc && AppState.pdfDoc !== prevDoc) {
+                    clearInterval(timer);
+                    refreshWorkers();
+                } else if (tries > 60) clearInterval(timer);
+            }, 300);
+        }
+        var pdfInput = document.getElementById('pdfInput');
+        if (pdfInput) pdfInput.addEventListener('change', watchForPdf);
+        var dropZone = document.getElementById('dropZone');
+        if (dropZone) dropZone.addEventListener('drop', watchForPdf);
+        if (typeof AppState !== 'undefined' && AppState.pdfDoc) refreshWorkers();
+    })();
+    </script>
 </body>
 </html>
